@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 管理员</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .navbar-brand, .nav-link {
+            color: white !important;
+        }
+        .admin-card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+        }
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+        }
+        .btn-gradient:hover {
+            color: white;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-book me-2" viewBox="0 0 16 16">
+                    <path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/>
+                </svg>
+                图书馆管理系统
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">退出</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h3 class="mb-4">⚙️ 管理员控制面板</h3>
+
+        <div class="row">
+            <div class="col-lg-3 mb-4">
+                <div class="card admin-card">
+                    <div class="card-body">
+                        <ul class="nav nav-pills flex-column" id="adminTabs" role="tablist">
+                            <li class="nav-item mb-2">
+                                <a class="nav-link active" id="add-book-tab" data-bs-toggle="pill" href="#add-book" role="tab">
+                                    📚 添加图书
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link" id="add-reader-tab" data-bs-toggle="pill" href="#add-reader" role="tab">
+                                    👤 添加读者
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link" id="update-access-tab" data-bs-toggle="pill" href="#update-access" role="tab">
+                                    🔓 修改权限
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link" id="settings-tab" data-bs-toggle="pill" href="#settings" role="tab">
+                                    ⚙️ 系统设置
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link" id="reset-tab" data-bs-toggle="pill" href="#reset" role="tab">
+                                    🔄 重置记录
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="card admin-card">
+                    <div class="card-body">
+                        <div class="tab-content" id="adminTabContent">
+                            <div class="tab-pane fade show active" id="add-book" role="tabpanel">
+                                <h5 class="mb-4">📚 添加图书</h5>
+                                <form id="addBookForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">ISBN *</label>
+                                            <input type="text" class="form-control" name="isbn" required placeholder="请输入ISBN">
+                                            <div class="form-text">如果书籍已存在，将增加馆藏数量</div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">书名 *</label>
+                                            <input type="text" class="form-control" name="title" required placeholder="请输入书名">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">作者</label>
+                                            <input type="text" class="form-control" name="author" placeholder="请输入作者">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">出版社</label>
+                                            <input type="text" class="form-control" name="publisher" placeholder="请输入出版社">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">出版日期</label>
+                                            <input type="text" class="form-control" name="publish_date" placeholder="请输入出版日期">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">页数</label>
+                                            <input type="number" class="form-control" name="page_number" placeholder="请输入页数">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">价格</label>
+                                            <input type="text" class="form-control" name="price" placeholder="请输入价格">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">主题</label>
+                                            <input type="text" class="form-control" name="subject" placeholder="请输入主题">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">馆藏本数 *</label>
+                                            <input type="number" class="form-control" name="total_number" required value="1" min="1">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">索书号</label>
+                                            <input type="text" class="form-control" name="call_no" placeholder="请输入索书号">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">书籍位置 *</label>
+                                            <input type="text" class="form-control" name="location" required placeholder="如：A1, B2">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">内容简介</label>
+                                        <textarea class="form-control" name="summary" rows="3" placeholder="请输入内容简介"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-gradient px-5">添加图书</button>
+                                </form>
+                            </div>
+
+                            <div class="tab-pane fade" id="add-reader" role="tabpanel">
+                                <h5 class="mb-4">👤 添加读者</h5>
+                                <form id="addReaderForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">借书号 *</label>
+                                            <input type="text" class="form-control" name="reader_id" required placeholder="请输入借书号">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">姓名 *</label>
+                                            <input type="text" class="form-control" name="name" required placeholder="请输入姓名">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">性别</label>
+                                            <select class="form-select" name="gender">
+                                                <option value="">请选择</option>
+                                                <option value="男">男</option>
+                                                <option value="女">女</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">单位 *</label>
+                                            <input type="text" class="form-control" name="unit" required placeholder="如：教师、一年级、六甲">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">借书额度</label>
+                                            <select class="form-select" name="quota">
+                                                <option value="2">2 本</option>
+                                                <option value="3">3 本</option>
+                                                <option value="5">5 本</option>
+                                                <option value="10">10 本</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-gradient px-5">添加读者</button>
+                                </form>
+                            </div>
+
+                            <div class="tab-pane fade" id="update-access" role="tabpanel">
+                                <h5 class="mb-4">🔓 修改读者权限</h5>
+                                <form id="updateAccessForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">读者借书号</label>
+                                            <input type="text" class="form-control" name="reader_id" required placeholder="请输入借书号">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">权限状态</label>
+                                            <select class="form-select" name="access">
+                                                <option value="开通">开通</option>
+                                                <option value="暂停">暂停</option>
+                                                <option value="丢书">丢书</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="alert alert-info">
+                                        <small>
+                                            <strong>权限说明：</strong><br>
+                                            - 开通：可以正常借书<br>
+                                            - 暂停：暂停借书权限<br>
+                                            - 丢书：因丢书暂停权限
+                                        </small>
+                                    </div>
+                                    <button type="submit" class="btn btn-gradient px-5">修改权限</button>
+                                </form>
+                            </div>
+
+                            <div class="tab-pane fade" id="settings" role="tabpanel">
+                                <h5 class="mb-4">⚙️ 系统设置</h5>
+                                <form id="settingsForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">机构名称</label>
+                                            <input type="text" class="form-control" name="institution" value="{{ accounts.institution }}">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">普通用户密码</label>
+                                            <input type="password" class="form-control" name="password" placeholder="留空则不修改">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">管理员密码</label>
+                                            <input type="password" class="form-control" name="administrator" placeholder="留空则不修改">
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label">学生借书期限（天）</label>
+                                            <input type="number" class="form-control" name="student_days" value="{{ accounts.student_days }}" min="1">
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label">教师借书期限（天）</label>
+                                            <input type="number" class="form-control" name="teacher_days" value="{{ accounts.teacher_days }}" min="1">
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-gradient px-5">保存设置</button>
+                                </form>
+                            </div>
+
+                            <div class="tab-pane fade" id="reset" role="tabpanel">
+                                <h5 class="mb-4">🔄 重置借阅记录</h5>
+                                <div class="alert alert-warning">
+                                    <strong>⚠️ 警告：</strong>此操作将删除所有借阅记录！
+                                    <ul class="mt-2 mb-0">
+                                        <li>此操作不会影响图书信息和读者信息</li>
+                                        <li>建议在新学年开始时使用此功能</li>
+                                        <li>请确保已备份必要的数据</li>
+                                    </ul>
+                                </div>
+                                <form id="resetForm">
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="confirmReset" required>
+                                            <label class="form-check-label" for="confirmReset">
+                                                我确认要重置所有借阅记录
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger px-5">重置借阅记录</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="resultToast" class="toast" role="alert">
+            <div class="toast-header">
+                <strong class="me-auto" id="toastTitle">提示</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showToast(success, message) {
+            const toastEl = document.getElementById('resultToast');
+            const toast = new bootstrap.Toast(toastEl);
+            document.getElementById('toastTitle').textContent = success ? '成功' : '失败';
+            document.getElementById('toastMessage').textContent = message;
+            toastEl.classList.remove('bg-success', 'bg-danger');
+            toastEl.classList.add(success ? 'bg-success' : 'bg-danger');
+            toast.show();
+        }
+
+        document.getElementById('addBookForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch('{{ url_for("add_book_route") }}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.success, data.message);
+                if (data.success) {
+                    this.reset();
+                }
+            });
+        });
+
+        document.getElementById('addReaderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch('{{ url_for("add_reader_route") }}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.success, data.message);
+                if (data.success) {
+                    this.reset();
+                }
+            });
+        });
+
+        document.getElementById('updateAccessForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch('{{ url_for("update_access") }}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.success, data.message);
+                if (data.success) {
+                    this.reset();
+                }
+            });
+        });
+
+        document.getElementById('settingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch('{{ url_for("update_settings") }}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.success, data.message);
+            });
+        });
+
+        document.getElementById('resetForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!confirm('确定要重置所有借阅记录吗？此操作不可撤销！')) {
+                return;
+            }
+            
+            fetch('{{ url_for("reset_history") }}', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.success, data.message);
+                if (data.success) {
+                    this.reset();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
