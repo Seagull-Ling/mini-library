@@ -48,9 +48,14 @@ class DataManager:
     def load_meta(self):
         file_path = self.get_file_path("meta")
         if os.path.exists(file_path):
-            self.meta_data = pd.read_excel(file_path, sheet_name=0)
+            self.meta_data = pd.read_excel(file_path, sheet_name=0, 
+                                           dtype={"institution": str, "password": str, "administrator": str})
             if "status" not in self.meta_data.columns:
                 self.meta_data["status"] = 0
+            if not self.meta_data.empty:
+                for col in ["institution", "password", "administrator"]:
+                    if col in self.meta_data.columns:
+                        self.meta_data[col] = self.meta_data[col].astype(str).replace("nan", "")
         else:
             self.meta_data = pd.DataFrame(columns=META_SCHEMA)
             default_meta = {
@@ -201,10 +206,22 @@ class DataManager:
         points_copy.to_excel(file_path, sheet_name="积分记录", index=False)
     
     def get_meta(self):
-        return self.meta_data.iloc[0] if not self.meta_data.empty else None
+        if self.meta_data.empty:
+            return None
+        row = self.meta_data.iloc[0].copy()
+        for col in ["institution", "password", "administrator"]:
+            if col in row.index:
+                val = row[col]
+                if pd.isna(val):
+                    row[col] = ""
+                else:
+                    row[col] = str(val)
+        return row
     
     def update_meta(self, key, value):
         if not self.meta_data.empty:
+            if key in ["institution", "password", "administrator"]:
+                value = str(value)
             self.meta_data.loc[0, key] = value
             self.save_meta()
     
