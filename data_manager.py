@@ -106,7 +106,16 @@ def _sanitize_dict(d):
     import math
     result = {}
     for k, v in d.items():
-        if v is None or (isinstance(v, float) and math.isnan(v)):
+        if isinstance(v, (np.int32, np.int64, np.integer)):
+            result[k] = int(v)
+        elif isinstance(v, (np.float32, np.float64, np.floating)):
+            if math.isnan(v):
+                result[k] = None
+            elif v.is_integer():
+                result[k] = int(v)
+            else:
+                result[k] = float(v)
+        elif v is None or (isinstance(v, float) and math.isnan(v)):
             result[k] = None
         elif isinstance(v, float) and v.is_integer():
             result[k] = int(v)
