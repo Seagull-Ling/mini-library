@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 图书管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .navbar-brand, .nav-link {
+            color: white !important;
+        }
+        .table-card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+        }
+        .available-badge {
+            font-size: 0.8rem;
+        }
+        .search-box {
+            border-radius: 50px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-book me-2" viewBox="0 0 16 16">
+                    <path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/>
+                </svg>
+                图书馆管理系统
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">首页</a>
+                    </li>
+                    {% if is_admin %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin') }}">管理员</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">退出</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>📚 图书管理</h3>
+            {% if is_admin %}
+            <a href="{{ url_for('admin') }}" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-lg me-1" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2Z"/>
+                </svg>
+                添加图书
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="card table-card mb-4">
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <input type="text" id="searchInput" class="form-control search-box" placeholder="搜索书名、ISBN、作者...">
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <span class="text-muted">共 <strong>{{ books|length }}</strong> 种图书</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card table-card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="booksTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ISBN</th>
+                                <th>书名</th>
+                                <th>作者</th>
+                                <th>出版社</th>
+                                <th>馆藏</th>
+                                <th>可借</th>
+                                <th>位置</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for book in books %}
+                            <tr class="book-row" data-title="{{ book.title|lower }}" data-isbn="{{ book.isbn }}" data-author="{{ book.author|lower }}">
+                                <td><small>{{ book.isbn }}</small></td>
+                                <td>{{ book.title }}</td>
+                                <td>{{ book.author or '-' }}</td>
+                                <td>{{ book.publisher or '-' }}</td>
+                                <td>{{ book.total_number }}</td>
+                                <td>
+                                    {% if book.available > 0 %}
+                                    <span class="badge bg-success available-badge">{{ book.available }}</span>
+                                    {% else %}
+                                    <span class="badge bg-danger available-badge">0</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ book.location or '-' }}</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="showBookDetail('{{ book.isbn }}')">详情</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="bookDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">📖 图书详情</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="bookDetailContent">
+                    <p class="text-center text-muted">加载中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const keyword = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('.book-row');
+            
+            rows.forEach(row => {
+                const title = row.dataset.title;
+                const isbn = row.dataset.isbn;
+                const author = row.dataset.author;
+                
+                if (keyword === '' || title.includes(keyword) || isbn.includes(keyword) || author.includes(keyword)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        function showBookDetail(isbn) {
+            const modal = new bootstrap.Modal(document.getElementById('bookDetailModal'));
+            modal.show();
+            
+            fetch('/api/book/' + isbn)
+            .then(response => response.json())
+            .then(data => {
+                const content = document.getElementById('bookDetailContent');
+                if (data.success) {
+                    const book = data.book;
+                    content.innerHTML = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>ISBN：</strong>${book.isbn}</p>
+                                <p><strong>书名：</strong>${book.title}</p>
+                                <p><strong>作者：</strong>${book.author || '-'}</p>
+                                <p><strong>出版社：</strong>${book.publisher || '-'}</p>
+                                <p><strong>出版日期：</strong>${book.publish_date || '-'}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>页数：</strong>${book.page_number || '-'}</p>
+                                <p><strong>价格：</strong>${book.price || '-'}</p>
+                                <p><strong>主题：</strong>${book.subject || '-'}</p>
+                                <p><strong>索书号：</strong>${book.call_no || '-'}</p>
+                                <p><strong>位置：</strong>${book.location || '-'}</p>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <div class="h3 mb-0">${book.total_number}</div>
+                                        <small class="text-muted">馆藏本数</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card ${book.available > 0 ? 'bg-success text-white' : 'bg-danger text-white'}">
+                                    <div class="card-body text-center">
+                                        <div class="h3 mb-0">${book.available}</div>
+                                        <small>可借本数</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-warning text-white">
+                                    <div class="card-body text-center">
+                                        <div class="h3 mb-0">${book.total_number - book.available}</div>
+                                        <small>已借出</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        ${book.summary ? `
+                        <hr>
+                        <h6>内容简介</h6>
+                        <p class="text-muted">${book.summary}</p>
+                        ` : ''}
+                        ${data.history.length > 0 ? `
+                        <hr>
+                        <h6>最近借阅记录</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead><tr><th>时间</th><th>读者</th><th>动作</th></tr></thead>
+                                <tbody>
+                                    ${data.history.map(h => `<tr><td>${h.date_time}</td><td>${h.reader_name}</td><td>${h.action}</td></tr>`).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        ` : ''}
+                    `;
+                } else {
+                    content.innerHTML = `<p class="text-danger text-center">${data.message}</p>`;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
