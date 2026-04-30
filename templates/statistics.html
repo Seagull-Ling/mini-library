@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 数据统计</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .navbar-brand, .nav-link {
+            color: white !important;
+        }
+        .stat-card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.12);
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .big-stat {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .table-card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+        }
+        .rank-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 0.9rem;
+        }
+        .rank-1 { background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%); }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%); }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32 0%, #daa520 100%); }
+        .rank-other { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-book me-2" viewBox="0 0 16 16">
+                    <path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/>
+                </svg>
+                图书馆管理系统
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">首页</a>
+                    </li>
+                    {% if is_admin %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin') }}">管理员</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">退出</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h3 class="mb-4">📊 数据统计</h3>
+
+        <div class="row mb-4">
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card stat-card text-center">
+                    <div class="card-body py-4">
+                        <div class="big-stat">{{ stats.book_number_unique }}</div>
+                        <div class="text-muted">图书种类</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card stat-card text-center">
+                    <div class="card-body py-4">
+                        <div class="big-stat">{{ stats.book_number }}</div>
+                        <div class="text-muted">图书总数</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card stat-card text-center">
+                    <div class="card-body py-4">
+                        <div class="big-stat">{{ stats.reader_number }}</div>
+                        <div class="text-muted">注册读者</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card stat-card text-center">
+                    <div class="card-body py-4">
+                        <div class="big-stat">{{ stats.total_borrowed }}</div>
+                        <div class="text-muted">当前借出</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card stat-card">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0">📈 图书借阅状态</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="bookStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 mb-4">
+                <div class="card stat-card">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0">📉 借阅趋势（最近30天）</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card table-card">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0">🏆 热门图书 TOP 10</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if stats.popular_books %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th width="50">排名</th>
+                                        <th>书名</th>
+                                        <th width="80">位置</th>
+                                        <th width="80">借阅次数</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for book in stats.popular_books[:10] %}
+                                    <tr>
+                                        <td>
+                                            <span class="rank-number {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% else %}rank-other{% endif %}">
+                                                {{ loop.index }}
+                                            </span>
+                                        </td>
+                                        <td>{{ book.title }}</td>
+                                        <td>{{ book.location }}</td>
+                                        <td><span class="badge bg-primary">{{ book.borrow_count }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted text-center py-4">暂无借阅记录</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 mb-4">
+                <div class="card table-card">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0">📚 活跃读者 TOP 10</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if stats.top_readers %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th width="50">排名</th>
+                                        <th>姓名</th>
+                                        <th width="100">借书号</th>
+                                        <th width="80">单位</th>
+                                        <th width="80">借阅次数</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reader in stats.top_readers[:10] %}
+                                    <tr>
+                                        <td>
+                                            <span class="rank-number {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% else %}rank-other{% endif %}">
+                                                {{ loop.index }}
+                                            </span>
+                                        </td>
+                                        <td>{{ reader.reader_name }}</td>
+                                        <td>{{ reader.reader_id }}</td>
+                                        <td>{{ reader.unit }}</td>
+                                        <td><span class="badge bg-success">{{ reader.borrow_count }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted text-center py-4">暂无借阅记录</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if stats.due_readers %}
+        <div class="card table-card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0 text-danger">⚠️ 过期未还书籍</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>借书号</th>
+                                <th>姓名</th>
+                                <th>单位</th>
+                                <th>ISBN</th>
+                                <th>书名</th>
+                                <th>借书时间</th>
+                                <th>应还时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in stats.due_readers %}
+                            <tr>
+                                <td>{{ item.reader_id }}</td>
+                                <td>{{ item.reader_name }}</td>
+                                <td>{{ item.unit }}</td>
+                                <td><small>{{ item.isbn }}</small></td>
+                                <td>{{ item.title }}</td>
+                                <td>{{ item.borrow_date }}</td>
+                                <td><span class="text-danger">{{ item.due_date }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const bookStatusCtx = document.getElementById('bookStatusChart').getContext('2d');
+        new Chart(bookStatusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['可借图书', '已借出图书'],
+                datasets: [{
+                    data: [{{ stats.total_available }}, {{ stats.total_borrowed }}],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(255, 99, 132, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(255, 99, 132, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        const trendData = {{ stats.borrow_trend|tojson }};
+        const trendLabels = trendData.map(d => d.date);
+        const trendCounts = trendData.map(d => d.count);
+
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: trendLabels.length > 0 ? trendLabels : ['暂无数据'],
+                datasets: [{
+                    label: '借书数量',
+                    data: trendCounts.length > 0 ? trendCounts : [0],
+                    fill: true,
+                    backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

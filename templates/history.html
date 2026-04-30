@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 借阅记录</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .navbar-brand, .nav-link {
+            color: white !important;
+        }
+        .table-card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+        }
+        .action-borrow { color: #198754; font-weight: bold; }
+        .action-return { color: #0d6efd; font-weight: bold; }
+        .action-lost { color: #dc3545; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-book me-2" viewBox="0 0 16 16">
+                    <path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/>
+                </svg>
+                图书馆管理系统
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">首页</a>
+                    </li>
+                    {% if is_admin %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin') }}">管理员</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">退出</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>📋 借阅记录</h3>
+            <span class="text-muted">共 <strong>{{ history|length }}</strong> 条记录</span>
+        </div>
+
+        <div class="card table-card">
+            <div class="card-body">
+                {% if history %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="180">时间</th>
+                                <th>单位</th>
+                                <th>姓名</th>
+                                <th>借书号</th>
+                                <th>动作</th>
+                                <th>ISBN</th>
+                                <th>书名</th>
+                                <th>位置</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in history %}
+                            <tr>
+                                <td><small>{{ record.date_time }}</small></td>
+                                <td>{{ record.unit }}</td>
+                                <td>{{ record.reader_name }}</td>
+                                <td>{{ record.reader_id }}</td>
+                                <td>
+                                    {% if record.action == '借书' %}
+                                    <span class="action-borrow">📚 借书</span>
+                                    {% elif record.action == '还书' %}
+                                    <span class="action-return">↩️ 还书</span>
+                                    {% elif record.action == '丢书' %}
+                                    <span class="action-lost">❌ 丢书</span>
+                                    {% else %}
+                                    {{ record.action }}
+                                    {% endif %}
+                                </td>
+                                <td><small>{{ record.isbn }}</small></td>
+                                <td>{{ record.title }}</td>
+                                <td>{{ record.location }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-clock-history text-muted mb-3" viewBox="0 0 16 16">
+                        <path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022l-.074.997zm2.004.45a7.003 7.003 0 0 0-.985-.299l.219-.976c.383.086.76.2 1.126.342l-.36.933zm1.37.71a7.01 7.01 0 0 0-.439-.27l.493-.87c.27.265.534.615.784.99l-.836.15z"/>
+                        <path fill-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm0-1A7 7 0 1 0 8 1a7 7 0 0 0 0 14z"/>
+                        <path d="M9.532 5.844A.5.5 0 0 0 9 6.5V8h1.5a.5.5 0 0 0 0-1H9.5V6.5a.5.5 0 0 0-.468-.656z"/>
+                    </svg>
+                    <h5 class="text-muted">暂无借阅记录</h5>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
