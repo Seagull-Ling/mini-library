@@ -102,17 +102,31 @@ def save_history(history_df):
     with pd.ExcelWriter(HISTORY_FILE) as writer:
         history_copy.to_excel(writer, sheet_name='借阅记录', index=False)
 
+def _sanitize_dict(d):
+    import math
+    result = {}
+    for k, v in d.items():
+        if v is None or (isinstance(v, float) and math.isnan(v)):
+            result[k] = None
+        elif isinstance(v, float) and v.is_integer():
+            result[k] = int(v)
+        elif isinstance(v, (pd.Timestamp, pd.Timedelta)):
+            result[k] = str(v)
+        else:
+            result[k] = v
+    return result
+
 def get_reader_by_id(reader_id):
     readers_df = load_readers()
     if reader_id not in readers_df['reader_id'].values:
         return None
-    return readers_df[readers_df['reader_id'] == reader_id].iloc[0].to_dict()
+    return _sanitize_dict(readers_df[readers_df['reader_id'] == reader_id].iloc[0].to_dict())
 
 def get_book_by_isbn(isbn):
     books_df = load_books()
     if isbn not in books_df['isbn'].values:
         return None
-    return books_df[books_df['isbn'] == isbn].iloc[0].to_dict()
+    return _sanitize_dict(books_df[books_df['isbn'] == isbn].iloc[0].to_dict())
 
 def search_books(keyword):
     books_df = load_books()
@@ -125,7 +139,10 @@ def search_books(keyword):
         result = books_df[mask]
     else:
         result = books_df
-    return result.to_dict('records')
+    books_list = [_sanitize_dict(row) for row in result.to_dict('records')]
+    for book in books_list:
+        book['available'] = get_book_available(book['isbn'])
+    return books_list
 
 def search_readers(keyword):
     readers_df = load_readers()
@@ -137,7 +154,7 @@ def search_readers(keyword):
         result = readers_df[mask]
     else:
         result = readers_df
-    return result.to_dict('records')
+    return [_sanitize_dict(row) for row in result.to_dict('records')]
 
 def add_book(book_data):
     books_df = load_books()
@@ -432,8 +449,8 @@ def get_statistics():
         'total_available': int(total_available),
         'today_borrowed': int(today_borrowed),
         'today_returned': int(today_returned),
-        'popular_books': popular_books.to_dict('records') if not popular_books.empty else [],
-        'top_readers': top_readers.to_dict('records') if not top_readers.empty else [],
+        'popular_books': [_sanitize_dict(row) for row in popular_books.to_dict('records')] if not popular_books.empty else [],
+        'top_readers': [_sanitize_dict(row) for row in top_readers.to_dict('records')] if not top_readers.empty else [],
         'due_readers': due_readers,
         'borrow_trend': borrow_trend,
         'student_days': int(accounts['student_days']),

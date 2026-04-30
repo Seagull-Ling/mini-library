@@ -100,15 +100,13 @@ def statistics():
 @app.route('/books')
 @login_required
 def books():
-    books_list = load_books().to_dict('records')
-    for book in books_list:
-        book['available'] = get_book_available(book['isbn'])
+    books_list = search_books('')
     return render_template('books.html', books=books_list, is_admin=session.get('is_admin', False))
 
 @app.route('/readers')
 @login_required
 def readers():
-    readers_list = load_readers().to_dict('records')
+    readers_list = search_readers('')
     accounts = get_accounts()
     for reader in readers_list:
         unreturned = get_reader_unreturned(reader['reader_id'])
