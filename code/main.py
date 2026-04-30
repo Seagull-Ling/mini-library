@@ -35,6 +35,13 @@ pd.set_option('display.max_row', 500)
 BORDER1 = "=" * 120
 BORDER2 = "-" * 120
 
+logger = None
+data_manager = None
+category_manager = None
+recommendation_manager = None
+points_manager = None
+batch_manager = None
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from utils.config import (
@@ -80,6 +87,7 @@ def get_project_path():
         return os.path.dirname(os.path.abspath(__file__))
 
 def prepare_files():
+    global logger
     bundle_dir = get_project_path()
     
     if getattr(sys, 'frozen', False):
@@ -123,6 +131,7 @@ def initialize_system():
         data_manager.update_meta("status", 1)
 
 def retrieve_reader_book(option="reader", limit=5):
+    global logger
     obj = None
     
     if option == "reader":
@@ -416,6 +425,7 @@ def book_info_entry_single(isbn):
     return book_info
 
 def admin_menu():
+    global logger
     print(BORDER1)
     
     meta = data_manager.get_meta()
@@ -716,6 +726,7 @@ def reader_id_generater():
     data_manager.save_readers()
 
 def main():
+    global logger
     meta = data_manager.get_meta()
     if meta is None:
         print(Fore.RED + "【系统配置加载失败】")
@@ -854,7 +865,6 @@ def main():
         choice = input_request(BORDER1 + instruction)
 
 if __name__ == '__main__':
-    global logger
     logger = _create_logger("library")
     logger.info("=" * 80)
     
